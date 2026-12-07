@@ -67,7 +67,12 @@
             <div class="col">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h5 class="card-title">{{ $product->name }}</h5>
+                        <h5 class="card-title">{{ $product->name }}
+                            @if(auth()->user()?->isAdmin())
+                                (ID={{ $product->id }})
+                            @endif
+
+                        </h5>
                         <p class="text-muted small">{{ $product->category?->name ?? 'Без категории' }}</p>
                         <p class="card-text text-truncate">{{ \Illuminate\Support\Str::limit($product->description, 90) }}</p>
 

@@ -7,16 +7,20 @@ use App\Models\ProductPriceChangeOperationItem;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Queue\InteractsWithQueue;
 
 class ProductPriceChangeJob implements ShouldQueue
 {
-    use Queueable;
+
+    use Queueable, InteractsWithQueue;
 
     public int $tries = 3;
 
     public function __construct(
         public int $itemId,
         public int $cents,
+        public string $errorProductIds = '',
+        public string $fixedErrorProductIds = '',
     ) {}
 
     public function backoff(): array
@@ -26,12 +30,45 @@ class ProductPriceChangeJob implements ShouldQueue
 
     public function handle(): void
     {
+
+        $errorProductIds = array_map(
+            'intval',
+            preg_split('/[\s,;]+/', trim($this->errorProductIds), -1, PREG_SPLIT_NO_EMPTY)
+        );
+
+        $fixedErrorProductIds = array_map(
+            'intval',
+            preg_split('/[\s,;]+/', trim($this->fixedErrorProductIds), -1, PREG_SPLIT_NO_EMPTY)
+        );
+
         $item = ProductPriceChangeOperationItem::with('product')
             ->find($this->itemId);
 
         if (! $item) {
             return;
         }
+
+
+
+        /*
+        if($item->product->id==77)
+        {
+            $dd=$this->attempts();
+            $q=1;
+        }
+        Log::info('PRODUCT ===', [
+            'item' => $item->id,
+            'product' => $item->product->id,
+        ]);
+
+        if (in_array($item->product->id, [75, 76, 77])) {
+            $item->force_fail = true;
+        }
+
+        if ($item->product->id == 77 && $this->attempts() == 2) {
+            $item->force_fail = false;
+        }
+        */
 
         /*
          * Если Job уже был назначен на ошибку,
@@ -46,7 +83,20 @@ class ProductPriceChangeJob implements ShouldQueue
          */
         if ($item->force_fail) {
             throw new \RuntimeException(
-                'Demo queue failure for product #' . $item->product_id
+                'Demo queue failure for product  #' . $item->id
+            );
+        }
+
+        $productId = (int) $item->product_id;
+
+        $mustFail = in_array($productId, $errorProductIds, true);
+
+        $fixedOnRetry = in_array($productId, $fixedErrorProductIds, true)
+            && $this->attempts() >= 2;
+
+        if ($mustFail && ! $fixedOnRetry) {
+            throw new \RuntimeException(
+                "Demo error for product #{$productId}"
             );
         }
 
@@ -76,7 +126,7 @@ class ProductPriceChangeJob implements ShouldQueue
 
         if ($item->force_fail) {
             throw new \RuntimeException(
-                'Demo queue failure for product #' . $item->product_id
+                'Demo queue failure for product  #' . $item->id
             );
         }
 

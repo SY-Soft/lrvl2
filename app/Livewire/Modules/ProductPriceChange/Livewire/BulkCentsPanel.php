@@ -12,11 +12,21 @@ use Livewire\Component;
 class BulkCentsPanel extends Component
 {
     public int $cents = 25;
+    public string $errorProductIds = '';
+    public string $fixedErrorProductIds = '';
+    public bool $showPlannedErrors = false;
 
     public ?ProductPriceChangeOperation $operation = null;
 
     #[Reactive]
     public string $sort = 'name';
+
+
+
+    public function togglePlannedErrors(): void
+    {
+        $this->showPlannedErrors = ! $this->showPlannedErrors;
+    }
 
     public function apply(): void
     {
@@ -56,6 +66,8 @@ class BulkCentsPanel extends Component
             ProductPriceChangeJob::dispatch(
                 $item->id,
                 $this->cents,
+                $this->errorProductIds,
+                $this->fixedErrorProductIds,
             );
         }
     }

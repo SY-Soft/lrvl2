@@ -147,6 +147,45 @@
 
             </div>
         @endif
+        <p class="mt-3">
+            <a
+                href="#"
+                wire:click.prevent="togglePlannedErrors"
+                class="@if(! $showPlannedErrors) collapsed @endif @if($this->isRunning()) d-none @endif"
+                aria-expanded="{{ $showPlannedErrors ? 'true' : 'false' }}"
+            >
+                Запланированные ошибки >>>
+            </a>
+        </p>
+        <div class="collapse @if($showPlannedErrors) show @endif @if($this->isRunning()) d-none @endif">
+            <div class="card card-body">
+                <p>Для эмуляции и проверки обработки ошибок – перечислите ID’s товаров на которых при обновлении цены будет эмулирована ошибка, и ID’s товаров у которых со второй попытки цена обновится. Через запятую.</p>
+
+                <div class="row">
+                    <div class="col-auto">
+                        <label for="inputIDerror" class="col-form-label">ID's товаров с генерируемой ошибкой</label>
+                        <input
+                            type="text"
+                            id="inputIDerror"
+                            class="form-control"
+                            wire:model="errorProductIds"
+                            placeholder="75, 76, 77"
+                        >
+                    </div>
+                    <div class="col-auto">
+                        <label for="inputIDdone" class="col-form-label">ID's товаров с исправленной ошибкой</label>
+                        <input
+                            type="text"
+                            id="inputIDdone"
+                            class="form-control"
+                            wire:model="fixedErrorProductIds"
+                            placeholder="77"
+                        >
+                    </div>
+                </div>
+
+            </div>
+        </div>
 
     </div>
 </div>
