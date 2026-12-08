@@ -2,28 +2,9 @@
 
     <h1 class="mb-4">Товары</h1>
 
-    {{--
-    <div class="container product-price-change">
-        <div class="row">
-            <div class="col-12 title">Demo Queues & Jobs</div>
-            <div class="col-md-6"></div>
-            <div class="col-md-6 ppc-action">
 
-                <select  class="form-select form-select-sm w-auto lw-no-global-loader">
-                    <option value="0">.00</option>
-                    <option value="25">.25</option>
-                    <option value="50">.50</option>
-                    <option value="75">.75</option>
-                </select>
-                <span>коп.</span>
-                <button class="btn btn-primary btn-sm">Применить ко всем</button>
-            </div>
-
-        </div>
-    </div>
---}}
     @if(auth()->user()?->isAdmin())
-        @livewire('modules.product-price-change.livewire.bulk-cents-panel', [ 'sort' => $sort, ], key('bulk-cents-'.$sort))
+        @livewire('modules.product-price-change.livewire.bulk-cents-panel', [ 'sort' => $sort, ], key('bulk-cents'))
     @endif
 
     <div class="row mb-4 g-3">
