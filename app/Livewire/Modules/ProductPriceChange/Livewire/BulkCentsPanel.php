@@ -47,6 +47,7 @@ class BulkCentsPanel extends Component
         $products = $query->get();
 
         $this->operation = ProductPriceChangeOperation::create([
+            'uuid' => (string) \Illuminate\Support\Str::uuid(),
             'cents' => $this->cents,
             'total' => $products->count(),
             'processed' => 0,

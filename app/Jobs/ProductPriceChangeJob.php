@@ -48,28 +48,6 @@ class ProductPriceChangeJob implements ShouldQueue
             return;
         }
 
-
-
-        /*
-        if($item->product->id==77)
-        {
-            $dd=$this->attempts();
-            $q=1;
-        }
-        Log::info('PRODUCT ===', [
-            'item' => $item->id,
-            'product' => $item->product->id,
-        ]);
-
-        if (in_array($item->product->id, [75, 76, 77])) {
-            $item->force_fail = true;
-        }
-
-        if ($item->product->id == 77 && $this->attempts() == 2) {
-            $item->force_fail = false;
-        }
-        */
-
         /*
          * Если Job уже был назначен на ошибку,
          * ошибка должна сохраняться и при retry.
@@ -83,7 +61,7 @@ class ProductPriceChangeJob implements ShouldQueue
          */
         if ($item->force_fail) {
             throw new \RuntimeException(
-                'Demo queue failure for product  #' . $item->id
+                'Demo queue failure for product  #' . $item->product_id
             );
         }
 
@@ -126,7 +104,7 @@ class ProductPriceChangeJob implements ShouldQueue
 
         if ($item->force_fail) {
             throw new \RuntimeException(
-                'Demo queue failure for product  #' . $item->id
+                'Demo queue failure for product  #' . $item->product_id
             );
         }
 

@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('product_price_change_operations', function (Blueprint $table) {
-            //
+            $table->dropColumn('uuid');
         });
     }
 };

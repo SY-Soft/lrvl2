@@ -30,8 +30,10 @@ class Index extends Component
         $products = Product::query()
             ->with('category')
             ->when($this->search, function ($q) {
-                $q->where('name', 'like', "%{$this->search}%")
-                    ->orWhere('description', 'like', "%{$this->search}%");
+                $q->where(function ($q) {
+                    $q->where('name', 'like', "%{$this->search}%")
+                        ->orWhere('description', 'like', "%{$this->search}%");
+                });
             })
             ->when(
                 $this->category_id,
