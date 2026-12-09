@@ -99,7 +99,7 @@
             });
 */
 
-            if ((isPolling && componentName === 'products') || componentName === 'modules.product-price-change.livewire.bulk-cents-panel') {
+            if ((isPolling && componentName === 'active-price-change') || (isPolling && componentName === 'products') || componentName === 'modules.product-price-change.livewire.bulk-cents-panel') {
                 return;
             }
 

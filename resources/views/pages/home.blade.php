@@ -23,6 +23,7 @@
                 </div>
                 <div class="col-lg-5">
                     <div class="summary-panel">
+                        @livewire('active-price-change')
                         <div class="summary-row">
                             <span>Фронт</span>
                             <strong>Bootstrap 5</strong>

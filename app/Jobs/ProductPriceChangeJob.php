@@ -8,6 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Queue\InteractsWithQueue;
+use App\Events\PriceChangeProgressUpdated;
 
 class ProductPriceChangeJob implements ShouldQueue
 {
@@ -131,6 +132,7 @@ class ProductPriceChangeJob implements ShouldQueue
             $operation->refresh();
 
             $this->checkOperationCompleted($operation);
+            PriceChangeProgressUpdated::dispatch($operation->id);
         }
 
         Log::info('PRODUCT PRICE CHANGE JOB COMPLETED', [
