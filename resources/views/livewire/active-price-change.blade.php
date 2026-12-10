@@ -1,5 +1,5 @@
 
-<div wire:poll.2s>
+<div>
     @if($operation)
         <div class="container py-3">
             <div class="card border-primary shadow-sm">

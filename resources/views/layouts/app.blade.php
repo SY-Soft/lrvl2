@@ -91,15 +91,23 @@
                 component?.updates && Object.keys(component.updates).length === 0;
 
             /*
-            console.log({
-                componentName,
-                isPolling,
-                calls: component?.calls,
-                updates: component?.updates
-            });
+console.log({
+    componentName,
+    isPolling,
+    calls: component?.calls,
+    updates: component?.updates,
+    url: window.location.pathname,
+});
 */
+            const isWebSocketUpdate =
+                componentName === 'active-price-change' &&
+                component?.calls?.some(call =>
+                    call.method === '__dispatch' &&
+                    call.params?.[0] === 'echo:price-change,PriceChangeProgressUpdated'
+                );
 
-            if ((isPolling && componentName === 'active-price-change') || (isPolling && componentName === 'products') || componentName === 'modules.product-price-change.livewire.bulk-cents-panel') {
+            if (isWebSocketUpdate || (isPolling && componentName === 'products') ||
+                componentName === 'modules.product-price-change.livewire.bulk-cents-panel') {
                 return;
             }
 
