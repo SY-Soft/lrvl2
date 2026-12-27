@@ -13,11 +13,11 @@
         "laravel/tinker": "^3.0",
         "spatie/laravel-activitylog": "^4.12",
         "spatie/laravel-permission": "^7.4",
-        "spatie/laravel-query-builder": "^7.3"
+        "spatie/laravel-query-builder": "^7.3",
+        "fakerphp/faker": "^1.23"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^4.2",
-        "fakerphp/faker": "^1.23",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
