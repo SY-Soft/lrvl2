@@ -26,9 +26,6 @@ class TicketsTable
 
     public static function configure(Table $table): Table
     {
-        \Debugbar::info(self::PRIORITIES);
-        \Debugbar::error('Error!');
-        \Debugbar::warning('Watch out…');
 
         $statusOptions = Status::query()
             ->orderBy('order')
