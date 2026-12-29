@@ -11,6 +11,7 @@ class ProductPriceChangeOperationItem extends Model
         'operation_id',
         'product_id',
         'status',
+        'attempts',
         'force_fail',
         'error',
     ];

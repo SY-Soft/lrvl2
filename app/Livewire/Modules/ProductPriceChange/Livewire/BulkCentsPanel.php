@@ -6,14 +6,19 @@ use App\Jobs\ProductPriceChangeJob;
 use App\Models\Product;
 use App\Models\ProductPriceChangeOperation;
 use App\Models\ProductPriceChangeOperationItem;
+use App\Services\ProductPriceChangeProcessor;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Reactive;
 use Livewire\Component;
 
 class BulkCentsPanel extends Component
 {
     public int $cents = 25;
+
     public string $errorProductIds = '';
     public string $fixedErrorProductIds = '';
+
     public bool $showPlannedErrors = false;
 
     public ?ProductPriceChangeOperation $operation = null;
@@ -21,7 +26,13 @@ class BulkCentsPanel extends Component
     #[Reactive]
     public string $sort = 'name';
 
-
+    public function mount(): void
+    {
+        $this->operation = ProductPriceChangeOperation::query()
+            ->where('completed', false)
+            ->latest('id')
+            ->first();
+    }
 
     public function togglePlannedErrors(): void
     {
@@ -47,13 +58,13 @@ class BulkCentsPanel extends Component
         $products = $query->get();
 
         $this->operation = ProductPriceChangeOperation::create([
-            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'uuid' => (string) Str::uuid(),
             'cents' => $this->cents,
             'total' => $products->count(),
             'processed' => 0,
             'failed' => 0,
             'errors_to_create' => 0,
-            'completed' => false,
+            'completed' => $products->isEmpty(),
         ]);
 
         foreach ($products as $product) {
@@ -61,15 +72,78 @@ class BulkCentsPanel extends Component
                 'operation_id' => $this->operation->id,
                 'product_id' => $product->id,
                 'status' => 'pending',
+                'attempts' => 0,
                 'force_fail' => false,
             ]);
 
-            ProductPriceChangeJob::dispatch(
-                $item->id,
-                $this->cents,
-                $this->errorProductIds,
-                $this->fixedErrorProductIds,
-            );
+            if (app()->environment('local')) {
+                ProductPriceChangeJob::dispatch(
+                    $item->id,
+                    $this->cents,
+                    $this->errorProductIds,
+                    $this->fixedErrorProductIds,
+                );
+            }
+        }
+    }
+
+    public function processBatch(): void
+    {
+        if (app()->environment('local') || ! $this->isRunning()) {
+            return;
+        }
+
+        $processor = app(ProductPriceChangeProcessor::class);
+
+        // За один запрос обрабатываем не более трёх товаров.
+        $items = ProductPriceChangeOperationItem::query()
+            ->where('operation_id', $this->operation->id)
+            ->where('status', 'pending')
+            ->orderBy('id')
+            ->limit(3)
+            ->get();
+
+        foreach ($items as $item) {
+            // Атомарно забираем элемент, чтобы не обработать его дважды.
+            $claimed = ProductPriceChangeOperationItem::query()
+                ->whereKey($item->id)
+                ->where('status', 'pending')
+                ->update([
+                    'status' => 'processing',
+                    'attempts' => DB::raw('attempts + 1'),
+                ]);
+
+            if (! $claimed) {
+                continue;
+            }
+
+            $item->refresh();
+
+            try {
+                $processor->process(
+                    $item,
+                    $this->operation->cents,
+                    $this->errorProductIds,
+                    $this->fixedErrorProductIds,
+                    $item->attempts,
+                );
+            } catch (\Throwable $e) {
+                if ($item->attempts >= 3) {
+                    $processor->markFailed($item, $e->getMessage());
+                } else {
+                    // Оставляем задачу для следующего Livewire-запроса.
+                    $item->update([
+                        'status' => 'pending',
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+        }
+
+        $this->operation->refresh();
+
+        if ($this->operation->processed + $this->operation->failed >= $this->operation->total) {
+            $this->operation->update(['completed' => true]);
         }
     }
 
@@ -79,43 +153,28 @@ class BulkCentsPanel extends Component
             return;
         }
 
-        /*
-         * Каждое нажатие создаёт одну заявку
-         * на будущую ошибку.
-         */
         $this->operation->increment('errors_to_create');
-
         $this->operation->refresh();
     }
 
     public function isRunning(): bool
     {
-        if (! $this->operation) {
-            return ProductPriceChangeOperation::where(
-                'completed',
-                false
-            )->exists();
-        }
-
-        return ! $this->operation->fresh()?->completed;
+        return $this->operation
+            ? ! $this->operation->fresh()?->completed
+            : ProductPriceChangeOperation::where('completed', false)->exists();
     }
 
     public function getProgressProperty(): int
     {
-        if (! $this->operation) {
-            return 0;
-        }
-
-        $operation = $this->operation->fresh();
+        $operation = $this->operation?->fresh();
 
         if (! $operation || $operation->total === 0) {
             return 0;
         }
 
-        $done = $operation->processed + $operation->failed;
-
         return (int) round(
-            $done / $operation->total * 100
+            ($operation->processed + $operation->failed)
+            / $operation->total * 100
         );
     }
 

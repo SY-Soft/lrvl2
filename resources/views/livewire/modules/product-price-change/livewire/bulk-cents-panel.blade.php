@@ -1,11 +1,20 @@
-<div class="card shadow-sm mb-4 lw-no-global-loader" >
+<div
+    class="card shadow-sm mb-4 lw-no-global-loader"
+    @if(!app()->environment('local') && $this->isRunning())
+        wire:poll.1s="processBatch"
+    @endif
+>
     <div class="card-body">
 
         <div class="d-flex align-items-center justify-content-between mb-3">
             <div class="fw-semibold text-primary">
-                Демонстрация Redis Queue, фоновых задач и отслеживания прогресса
-            </div>
-
+            @if(app()->environment('local'))
+                Демонстрация Redis Queue, фоновых задач и WebSocket (на главной)
+            @else
+                Демонстрация Redis Queue, фоновых задач и WebSocket (на главной) <span class="text-muted small">
+                (на этом хостинге — пакетная обработка + Livewire)</span>
+            @endif
+        </div>
             @if($this->isRunning())
                 <span class="badge bg-warning text-dark">
                     Выполняется

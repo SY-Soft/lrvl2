@@ -12,6 +12,7 @@
 
     @vite(['resources/css/app.css'])
     @livewireStyles
+
 </head>
 <body>
 
@@ -46,9 +47,13 @@
     @include('partials.footer')
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    @vite(['resources/js/app.js'])
-    @livewireScripts
 
+<script>
+    window.enableEcho = @json(app()->environment('local'));
+</script>
+
+@vite(['resources/js/app.js'])
+@livewireScriptConfig
 
 <script>
     document.addEventListener('livewire:init', () => {

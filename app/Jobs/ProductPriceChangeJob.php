@@ -4,15 +4,14 @@ namespace App\Jobs;
 
 use App\Models\ProductPriceChangeOperation;
 use App\Models\ProductPriceChangeOperationItem;
+use App\Events\PriceChangeProgressUpdated;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Queue\InteractsWithQueue;
-use App\Events\PriceChangeProgressUpdated;
 
 class ProductPriceChangeJob implements ShouldQueue
 {
-
     use Queueable, InteractsWithQueue;
 
     public int $tries = 3;
@@ -31,7 +30,6 @@ class ProductPriceChangeJob implements ShouldQueue
 
     public function handle(): void
     {
-
         $errorProductIds = array_map(
             'intval',
             preg_split('/[\s,;]+/', trim($this->errorProductIds), -1, PREG_SPLIT_NO_EMPTY)
@@ -193,6 +191,9 @@ class ProductPriceChangeJob implements ShouldQueue
 
         $this->checkOperationCompleted($operation);
 
+        // Сообщаем главной странице об изменении прогресса.
+        PriceChangeProgressUpdated::dispatch($operation->id);
+
         Log::warning('PRODUCT PRICE CHANGE JOB FAILED', [
             'item' => $item->id,
             'product' => $item->product_id,
@@ -215,6 +216,9 @@ class ProductPriceChangeJob implements ShouldQueue
         $operation->refresh();
 
         $this->checkOperationCompleted($operation);
+
+        // Сообщаем главной странице об изменении прогресса.
+        PriceChangeProgressUpdated::dispatch($operation->id);
     }
 
     private function checkOperationCompleted(
