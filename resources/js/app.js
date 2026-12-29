@@ -1,10 +1,17 @@
+
 import 'bootstrap';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
-/**
- * Echo exposes an expressive API for subscribing to channels and listening
- * for events that are broadcast by Laravel. Echo and event broadcasting
- * allow your team to quickly build robust real-time web applications.
- */
+import { Livewire } from '../../vendor/livewire/livewire/dist/livewire.esm';
 
-import './echo';
+async function startApplication() {
+    // Echo нужен только в локальном Docker.
+    if (window.enableEcho) {
+        await import('./echo');
+    }
+
+    // Запускаем Livewire только после инициализации Echo.
+    Livewire.start();
+}
+
+startApplication();
