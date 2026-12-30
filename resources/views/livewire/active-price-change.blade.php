@@ -1,5 +1,4 @@
-
-<div>
+<div @if(!app()->environment('local')) wire:poll.2s @endif>
     @if($operation)
         <div class="container py-3">
             <div class="card border-primary shadow-sm">

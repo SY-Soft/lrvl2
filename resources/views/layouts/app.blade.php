@@ -111,7 +111,8 @@ console.log({
                     call.params?.[0] === 'echo:price-change,PriceChangeProgressUpdated'
                 );
 
-            if (isWebSocketUpdate || (isPolling && componentName === 'products') ||
+            if (isWebSocketUpdate ||
+                (isPolling && ['products', 'active-price-change'].includes(componentName)) ||
                 componentName === 'modules.product-price-change.livewire.bulk-cents-panel') {
                 return;
             }
