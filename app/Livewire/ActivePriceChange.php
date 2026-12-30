@@ -4,12 +4,20 @@ namespace App\Livewire;
 
 use App\Models\ProductPriceChangeOperation;
 use Livewire\Component;
-use Livewire\Attributes\On;
 
 class ActivePriceChange extends Component
 {
+    protected function getListeners(): array
+    {
+        if (app()->environment('local')) {
+            return [
+                'echo:price-change,PriceChangeProgressUpdated' => 'refreshProgress',
+            ];
+        }
 
-    #[On('echo:price-change,PriceChangeProgressUpdated')]
+        return [];
+    }
+
     public function refreshProgress(): void
     {
         //
