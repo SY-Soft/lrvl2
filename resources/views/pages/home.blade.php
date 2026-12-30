@@ -8,7 +8,7 @@
             <div class="row align-items-center g-4">
                 <div class="col-lg-7">
                     <div class="eyebrow">Service Desk</div>
-                    <h1>Портал заявок 4test для клиентов и команды поддержки.</h1>
+                    <h1>Портал заявок 4test2 для клиентов и команды поддержки.</h1>
                     <p class="hero-copy">Публичная часть собирает обращения. Администрирование, статусы и работа с заявками остаются в Filament.</p>
                     <div class="d-flex flex-wrap gap-2">
                         <a class="btn btn-primary btn-lg" href="{{ url('/admin') }}">
