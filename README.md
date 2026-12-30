@@ -4,6 +4,9 @@
 
 ### Дла README.md
 - Переносим **fakerphp/faker** в require намеренно. Это не случайная установка dev-пакета на сервере, а осознанная зависимость приложения, т.к. это DEMO
+- - Docker Development: Redis, Queue Worker, Reverb, WebSocket.
+- - Shared Hosting Production: MariaDB, файловый кеш, сессии, Livewire Batch Worker, Cron при необходимости.
+- 
 
 ## О проекте
 
